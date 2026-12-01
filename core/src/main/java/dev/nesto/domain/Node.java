@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 
@@ -38,6 +39,10 @@ public class Node {
   @Getter(AccessLevel.NONE)
   private final Instant completedAt;
 
+  // How each mutator copies the node, reached only through the private toBuilder():
+  // builderMethodName = "" drops the static builder(), so create and reconstitute keep calling
+  // this constructor, and a parameter added here breaks the compile at both (ADR 007)
+  @Builder(toBuilder = true, access = AccessLevel.PRIVATE, builderMethodName = "")
   private Node(
       NodeId id,
       String name,
@@ -108,7 +113,7 @@ public class Node {
       return this;
     }
 
-    return copyWith(newName, this.description, now);
+    return toBuilder().name(newName).updatedAt(now).build();
   }
 
   public Node changeDescription(String newDescription, Instant now) {
@@ -118,7 +123,7 @@ public class Node {
       return this;
     }
 
-    return copyWith(this.name, newDescription, now);
+    return toBuilder().description(newDescription).updatedAt(now).build();
   }
 
   public Node withStatus(Optional<Status> newStatus, Instant now) {
@@ -131,7 +136,11 @@ public class Node {
       return this;
     }
 
-    return copyWithStatus(target, Status.DONE.equals(target) ? now : null, now);
+    return toBuilder()
+        .status(target)
+        .completedAt(Status.DONE.equals(target) ? now : null)
+        .updatedAt(now)
+        .build();
   }
 
   public Node withPosition(Position newPosition, Instant now) {
@@ -142,7 +151,7 @@ public class Node {
       return this;
     }
 
-    return copyWithPosition(newPosition, now);
+    return toBuilder().position(newPosition).updatedAt(now).build();
   }
 
   public static Node reconstitute(
@@ -168,47 +177,5 @@ public class Node {
         deletedAt,
         status,
         completedAt);
-  }
-
-  private Node copyWith(String name, String description, Instant updatedAt) {
-    return new Node(
-        this.id,
-        name,
-        description,
-        this.parentId,
-        this.position,
-        this.createdAt,
-        updatedAt,
-        this.deletedAt,
-        this.status,
-        this.completedAt);
-  }
-
-  private Node copyWithStatus(Status status, Instant completedAt, Instant updatedAt) {
-    return new Node(
-        this.id,
-        this.name,
-        this.description,
-        this.parentId,
-        this.position,
-        this.createdAt,
-        updatedAt,
-        this.deletedAt,
-        status,
-        completedAt);
-  }
-
-  private Node copyWithPosition(Position position, Instant updatedAt) {
-    return new Node(
-        this.id,
-        this.name,
-        this.description,
-        this.parentId,
-        position,
-        this.createdAt,
-        updatedAt,
-        this.deletedAt,
-        this.status,
-        this.completedAt);
   }
 }

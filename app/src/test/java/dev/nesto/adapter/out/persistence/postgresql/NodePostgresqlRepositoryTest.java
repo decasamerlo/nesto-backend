@@ -1,6 +1,7 @@
 package dev.nesto.adapter.out.persistence.postgresql;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import dev.nesto.domain.Node;
 import dev.nesto.domain.Node.Status;
@@ -15,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.Import;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -106,5 +108,18 @@ class NodePostgresqlRepositoryTest extends NodeRepositoryContractTest {
     repository.save(NodeMother.aNode().id(id).build());
 
     assertThat(repository.findById(id).map(Node::getId)).contains(id);
+  }
+
+  @Test
+  @DisplayName("should refuse a row with a null status")
+  void should_refuse_row_with_null_status() {
+    // Straight through JDBC: the adapter can't write one, since Node rejects a null status
+    assertThatExceptionOfType(DataIntegrityViolationException.class)
+        .isThrownBy(() ->
+            jdbcTemplate.update(
+                """
+                INSERT INTO node (id, name, position, created_at, updated_at, status)
+                VALUES ('node', 'node name', 3, now(), now(), NULL)
+                """));
   }
 }

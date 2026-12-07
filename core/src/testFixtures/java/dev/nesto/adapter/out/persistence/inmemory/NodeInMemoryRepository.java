@@ -122,7 +122,7 @@ public class NodeInMemoryRepository implements NodeRepositoryPort {
         createdAt,
         node.getUpdatedAt(),
         node.getDeletedAt().orElse(null),
-        node.getStatus().orElse(null),
+        node.getStatus(),
         node.getCompletedAt().orElse(null));
   }
 
@@ -136,7 +136,7 @@ public class NodeInMemoryRepository implements NodeRepositoryPort {
         node.getCreatedAt(),
         node.getUpdatedAt(),
         deletedAt,
-        node.getStatus().orElse(null),
+        node.getStatus(),
         node.getCompletedAt().orElse(null));
   }
 

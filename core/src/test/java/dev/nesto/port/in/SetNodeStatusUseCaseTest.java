@@ -2,8 +2,8 @@ package dev.nesto.port.in;
 
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 
+import dev.nesto.domain.Node;
 import dev.nesto.domain.NodeMother;
-import java.util.Optional;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -18,7 +18,7 @@ class SetNodeStatusUseCaseTest {
     @DisplayName("should reject null nodeId")
     void should_reject_null_node_id() {
       assertThatNullPointerException()
-          .isThrownBy(() -> new SetNodeStatusUseCase.Command(null, Optional.empty()));
+          .isThrownBy(() -> new SetNodeStatusUseCase.Command(null, Node.Status.UNTRACKED));
     }
 
     @Test

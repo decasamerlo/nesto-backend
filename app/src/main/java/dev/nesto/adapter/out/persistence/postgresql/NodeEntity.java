@@ -45,7 +45,7 @@ public class NodeEntity {
   private Instant deletedAt;
 
   @Enumerated(EnumType.STRING)
-  @Column(name = "status", length = 16)
+  @Column(name = "status", nullable = false, length = 16)
   private Node.Status status;
 
   @Column(name = "completed_at")

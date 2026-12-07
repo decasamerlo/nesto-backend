@@ -30,7 +30,7 @@ public final class NodeMother {
   private Instant createdAt = CREATED_AT;
   private Instant updatedAt = UPDATED_AT;
   private Instant deletedAt = null;
-  private Node.Status status = null;
+  private Node.Status status = Node.Status.UNTRACKED;
   private Instant completedAt = null;
 
   private NodeMother() {}

@@ -52,6 +52,8 @@ databaseChangeLog:
               - column:
                   name: status
                   type: varchar(16)
+                  constraints:
+                    nullable: false
               - column:
                   name: completed_at
                   type: timestamp with time zone

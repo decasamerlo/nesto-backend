@@ -13,6 +13,7 @@ import lombok.Getter;
 public class Node {
 
   public enum Status {
+    UNTRACKED,
     OPEN,
     IN_PROGRESS,
     DONE
@@ -33,7 +34,6 @@ public class Node {
   @Getter(AccessLevel.NONE)
   private final Instant deletedAt;
 
-  @Getter(AccessLevel.NONE)
   private final Status status;
 
   @Getter(AccessLevel.NONE)
@@ -65,7 +65,7 @@ public class Node {
     this.createdAt = Objects.requireNonNull(createdAt, "createdAt must not be null");
     this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
     this.deletedAt = deletedAt;
-    this.status = status;
+    this.status = Objects.requireNonNull(status, "status must not be null");
     this.completedAt = completedAt;
     if (parentId != null && parentId.equals(id)) {
       throw new IllegalArgumentException("parentId must not equal id");
@@ -78,10 +78,6 @@ public class Node {
 
   public Optional<Instant> getDeletedAt() {
     return Optional.ofNullable(deletedAt);
-  }
-
-  public Optional<Status> getStatus() {
-    return Optional.ofNullable(status);
   }
 
   public Optional<Instant> getCompletedAt() {
@@ -99,7 +95,16 @@ public class Node {
     Objects.requireNonNull(now, "now must not be null");
 
     return new Node(
-        id, name, description, parentId.orElse(null), position, now, now, null, null, null);
+        id,
+        name,
+        description,
+        parentId.orElse(null),
+        position,
+        now,
+        now,
+        null,
+        Status.UNTRACKED,
+        null);
   }
 
   public Node withName(String newName, Instant now) {
@@ -126,19 +131,17 @@ public class Node {
     return toBuilder().description(newDescription).updatedAt(now).build();
   }
 
-  public Node withStatus(Optional<Status> newStatus, Instant now) {
+  public Node withStatus(Status newStatus, Instant now) {
     Objects.requireNonNull(newStatus, "status must not be null");
     Objects.requireNonNull(now, "now must not be null");
 
-    Status target = newStatus.orElse(null);
-
-    if (Objects.equals(target, this.status)) {
+    if (newStatus == this.status) {
       return this;
     }
 
     return toBuilder()
-        .status(target)
-        .completedAt(Status.DONE.equals(target) ? now : null)
+        .status(newStatus)
+        .completedAt(newStatus == Status.DONE ? now : null)
         .updatedAt(now)
         .build();
   }

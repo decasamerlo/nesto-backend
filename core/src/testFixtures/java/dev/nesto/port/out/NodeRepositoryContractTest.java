@@ -176,7 +176,12 @@ public abstract class NodeRepositoryContractTest {
       repository.save(NodeMother.aNode().build());
       repository.save(NodeMother.aChildNode().status(Node.Status.DONE).build());
 
-      var cleared = NodeMother.aChildNode().description(null).parentId(null).status(null).build();
+      var cleared =
+          NodeMother.aChildNode()
+              .description(null)
+              .parentId(null)
+              .status(Node.Status.UNTRACKED)
+              .build();
 
       repository.save(cleared);
 

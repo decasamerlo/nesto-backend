@@ -45,7 +45,7 @@ class NodePostgresqlRepository implements NodeRepositoryPort {
               node.getPosition().value(),
               node.getCreatedAt(),
               node.getUpdatedAt(),
-              node.getStatus().map(Enum::name).orElse(null),
+              node.getStatus().name(),
               node.getCompletedAt().orElse(null));
     } catch (DataIntegrityViolationException e) {
       throw new IllegalStateException(

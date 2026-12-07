@@ -17,7 +17,6 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.NoSuchElementException;
-import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -50,12 +49,11 @@ class NodeApplicationServiceTest {
     void should_set_done_on_untracked_node_stamping_completed_at_and_updated_at() {
       var node = NodeMother.aNode().build();
       repository.save(node);
-      service.setNodeStatus(
-          new SetNodeStatusUseCase.Command(node.getId(), Optional.of(Node.Status.DONE)));
+      service.setNodeStatus(new SetNodeStatusUseCase.Command(node.getId(), Node.Status.DONE));
 
       assertThat(repository.findById(node.getId()))
           .hasValueSatisfying(n -> {
-            assertThat(n.getStatus()).hasValue(Node.Status.DONE);
+            assertThat(n.getStatus()).isEqualTo(Node.Status.DONE);
             assertThat(n.getCompletedAt()).hasValue(NOW);
             assertThat(n.getUpdatedAt()).isEqualTo(NOW);
           });
@@ -66,12 +64,11 @@ class NodeApplicationServiceTest {
     void should_clear_completed_at_when_done_becomes_open() {
       var node = NodeMother.aNode().status(Node.Status.DONE).build();
       repository.save(node);
-      service.setNodeStatus(
-          new SetNodeStatusUseCase.Command(node.getId(), Optional.of(Node.Status.OPEN)));
+      service.setNodeStatus(new SetNodeStatusUseCase.Command(node.getId(), Node.Status.OPEN));
 
       assertThat(repository.findById(node.getId()))
           .hasValueSatisfying(n -> {
-            assertThat(n.getStatus()).hasValue(Node.Status.OPEN);
+            assertThat(n.getStatus()).isEqualTo(Node.Status.OPEN);
             assertThat(n.getCompletedAt()).isEmpty();
           });
     }
@@ -81,11 +78,11 @@ class NodeApplicationServiceTest {
     void should_untrack_done_node_clearing_completed_at() {
       var node = NodeMother.aNode().status(Node.Status.DONE).build();
       repository.save(node);
-      service.setNodeStatus(new SetNodeStatusUseCase.Command(node.getId(), Optional.empty()));
+      service.setNodeStatus(new SetNodeStatusUseCase.Command(node.getId(), Node.Status.UNTRACKED));
 
       assertThat(repository.findById(node.getId()))
           .hasValueSatisfying(n -> {
-            assertThat(n.getStatus()).isEmpty();
+            assertThat(n.getStatus()).isEqualTo(Node.Status.UNTRACKED);
             assertThat(n.getCompletedAt()).isEmpty();
           });
     }
@@ -96,7 +93,7 @@ class NodeApplicationServiceTest {
       var node = NodeMother.aNode().status(Node.Status.IN_PROGRESS).build();
       repository.save(node);
       service.setNodeStatus(
-          new SetNodeStatusUseCase.Command(node.getId(), Optional.of(Node.Status.IN_PROGRESS)));
+          new SetNodeStatusUseCase.Command(node.getId(), Node.Status.IN_PROGRESS));
 
       assertThat(repository.findById(node.getId()))
           .hasValueSatisfying(n -> assertThat(n.getUpdatedAt()).isEqualTo(NodeMother.UPDATED_AT));
@@ -110,7 +107,7 @@ class NodeApplicationServiceTest {
       var savesBefore = repository.saves;
 
       service.setNodeStatus(
-          new SetNodeStatusUseCase.Command(node.getId(), Optional.of(Node.Status.IN_PROGRESS)));
+          new SetNodeStatusUseCase.Command(node.getId(), Node.Status.IN_PROGRESS));
 
       assertThat(repository.saves).isEqualTo(savesBefore + 1);
     }
@@ -124,10 +121,10 @@ class NodeApplicationServiceTest {
       repository.save(child);
 
       service.setNodeStatus(
-          new SetNodeStatusUseCase.Command(child.getId(), Optional.of(Node.Status.IN_PROGRESS)));
+          new SetNodeStatusUseCase.Command(child.getId(), Node.Status.IN_PROGRESS));
 
       assertThat(repository.findById(child.getId()))
-          .hasValueSatisfying(n -> assertThat(n.getStatus()).hasValue(Node.Status.IN_PROGRESS));
+          .hasValueSatisfying(n -> assertThat(n.getStatus()).isEqualTo(Node.Status.IN_PROGRESS));
       assertThat(repository.findById(parent.getId()))
           .get()
           .usingRecursiveComparison()
@@ -137,7 +134,7 @@ class NodeApplicationServiceTest {
     @Test
     @DisplayName("should reject an absent node, naming its id")
     void should_reject_absent_node_naming_id() {
-      var command = new SetNodeStatusUseCase.Command(ABSENT_ID, Optional.of(Node.Status.DONE));
+      var command = new SetNodeStatusUseCase.Command(ABSENT_ID, Node.Status.DONE);
 
       assertThatExceptionOfType(NoSuchElementException.class)
           .isThrownBy(() -> service.setNodeStatus(command))
@@ -150,7 +147,7 @@ class NodeApplicationServiceTest {
       var node = NodeMother.aNode().id(DELETED_ID).build();
       repository.save(node);
       repository.softDeleteSubtree(node.getId(), NOW);
-      var command = new SetNodeStatusUseCase.Command(node.getId(), Optional.of(Node.Status.DONE));
+      var command = new SetNodeStatusUseCase.Command(node.getId(), Node.Status.DONE);
 
       assertThatExceptionOfType(NoSuchElementException.class)
           .isThrownBy(() -> service.setNodeStatus(command))
@@ -164,7 +161,7 @@ class NodeApplicationServiceTest {
       repository.save(node);
       repository.deleteBeforeSave = true;
 
-      var command = new SetNodeStatusUseCase.Command(node.getId(), Optional.of(Node.Status.DONE));
+      var command = new SetNodeStatusUseCase.Command(node.getId(), Node.Status.DONE);
 
       assertThatIllegalStateException().isThrownBy(() -> service.setNodeStatus(command));
     }
@@ -220,7 +217,7 @@ class NodeApplicationServiceTest {
     @Test
     @DisplayName("should count children that are all untracked as untracked")
     void should_count_all_untracked_children_as_untracked() {
-      saveChildren(3, null);
+      saveChildren(3, Node.Status.UNTRACKED);
 
       assertThat(service.getNodeStatusSummary(parent.getId()))
           .isEqualTo(new GetNodeStatusSummaryQuery.Result(0, 0, 0, 3));
@@ -233,7 +230,7 @@ class NodeApplicationServiceTest {
       saveChildren(1, Node.Status.DONE);
       saveChildren(2, Node.Status.IN_PROGRESS);
       saveChildren(3, Node.Status.OPEN);
-      saveChildren(4, null);
+      saveChildren(4, Node.Status.UNTRACKED);
 
       assertThat(service.getNodeStatusSummary(parent.getId()))
           .isEqualTo(new GetNodeStatusSummaryQuery.Result(1, 2, 3, 4));
@@ -267,8 +264,7 @@ class NodeApplicationServiceTest {
       assertThat(service.getNodeStatusSummary(parent.getId()))
           .isEqualTo(new GetNodeStatusSummaryQuery.Result(0, 0, 1, 0));
 
-      service.setNodeStatus(
-          new SetNodeStatusUseCase.Command(child.getId(), Optional.of(Node.Status.DONE)));
+      service.setNodeStatus(new SetNodeStatusUseCase.Command(child.getId(), Node.Status.DONE));
       assertThat(service.getNodeStatusSummary(parent.getId()))
           .isEqualTo(new GetNodeStatusSummaryQuery.Result(1, 0, 0, 0));
     }

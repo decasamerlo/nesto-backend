@@ -47,6 +47,22 @@ class NodeTest {
     }
 
     @Test
+    @DisplayName("should start untracked, with no completedAt")
+    void should_start_untracked_with_no_completed_at() {
+      var node =
+          Node.create(
+              NodeMother.NODE_ID,
+              NodeMother.NAME,
+              null,
+              Optional.empty(),
+              NodeMother.POSITION,
+              NOW);
+
+      assertThat(node.getStatus()).isEqualTo(Node.Status.UNTRACKED);
+      assertThat(node.getCompletedAt()).isEmpty();
+    }
+
+    @Test
     @DisplayName("should create node without a description")
     void should_create_node_without_a_description() {
       var node =
@@ -291,28 +307,27 @@ class NodeTest {
     @ParameterizedTest(name = "{0} -> {1}")
     @DisplayName("should accept every effective transition")
     @CsvSource(
-        nullValues = "untracked",
         value = {
-          "untracked, OPEN",
-          "untracked, IN_PROGRESS",
-          "untracked, DONE",
-          "OPEN, untracked",
+          "UNTRACKED, OPEN",
+          "UNTRACKED, IN_PROGRESS",
+          "UNTRACKED, DONE",
+          "OPEN, UNTRACKED",
           "OPEN, IN_PROGRESS",
           "OPEN, DONE",
-          "IN_PROGRESS, untracked",
+          "IN_PROGRESS, UNTRACKED",
           "IN_PROGRESS, OPEN",
           "IN_PROGRESS, DONE",
-          "DONE, untracked",
+          "DONE, UNTRACKED",
           "DONE, OPEN",
           "DONE, IN_PROGRESS",
         })
     void should_accept_every_effective_transition(Node.Status from, Node.Status to) {
       var original = NodeMother.aChildNode().deleted().status(from).build();
 
-      var updated = original.withStatus(Optional.ofNullable(to), LATER);
+      var updated = original.withStatus(to, LATER);
 
       assertThat(updated).isNotSameAs(original);
-      assertThat(updated.getStatus()).isEqualTo(Optional.ofNullable(to));
+      assertThat(updated.getStatus()).isEqualTo(to);
       assertThat(updated.getUpdatedAt()).isEqualTo(LATER);
       assertThat(updated)
           .usingRecursiveComparison()
@@ -322,13 +337,11 @@ class NodeTest {
 
     @ParameterizedTest(name = "{0}")
     @DisplayName("should return same instance when status unchanged")
-    @CsvSource(
-        nullValues = "untracked",
-        value = {"untracked", "OPEN", "IN_PROGRESS", "DONE"})
+    @CsvSource({"UNTRACKED", "OPEN", "IN_PROGRESS", "DONE"})
     void should_return_same_instance_when_status_unchanged(Node.Status status) {
       var original = NodeMother.aNode().status(status).build();
 
-      var updated = original.withStatus(Optional.ofNullable(status), LATER);
+      var updated = original.withStatus(status, LATER);
 
       assertThat(updated).isSameAs(original);
       assertThat(updated.getUpdatedAt()).isEqualTo(NodeMother.UPDATED_AT);
@@ -336,27 +349,23 @@ class NodeTest {
 
     @ParameterizedTest(name = "{0} -> DONE")
     @DisplayName("should set completedAt when entering DONE")
-    @CsvSource(
-        nullValues = "untracked",
-        value = {"untracked", "OPEN", "IN_PROGRESS"})
+    @CsvSource({"UNTRACKED", "OPEN", "IN_PROGRESS"})
     void should_set_completed_at_when_entering_done(Node.Status from) {
       var original = NodeMother.aNode().status(from).build();
 
-      var updated = original.withStatus(Optional.of(Node.Status.DONE), LATER);
+      var updated = original.withStatus(Node.Status.DONE, LATER);
 
       assertThat(updated.getCompletedAt()).hasValue(LATER);
     }
 
     @ParameterizedTest(name = "DONE -> {0}")
     @DisplayName("should clear completedAt when leaving DONE")
-    @CsvSource(
-        nullValues = "untracked",
-        value = {"untracked", "OPEN", "IN_PROGRESS"})
+    @CsvSource({"UNTRACKED", "OPEN", "IN_PROGRESS"})
     void should_clear_completed_at_when_leaving_done(Node.Status to) {
       var original = NodeMother.aNode().status(Node.Status.DONE).build();
       assertThat(original.getCompletedAt()).isNotEmpty();
 
-      var updated = original.withStatus(Optional.ofNullable(to), LATER);
+      var updated = original.withStatus(to, LATER);
 
       assertThat(updated.getCompletedAt()).isEmpty();
     }
@@ -366,9 +375,9 @@ class NodeTest {
     void should_leave_original_node_untouched() {
       var node = NodeMother.aNode().status(Node.Status.OPEN).build();
 
-      node.withStatus(Optional.of(Node.Status.DONE), LATER);
+      node.withStatus(Node.Status.DONE, LATER);
 
-      assertThat(node.getStatus()).hasValue(Node.Status.OPEN);
+      assertThat(node.getStatus()).isEqualTo(Node.Status.OPEN);
       assertThat(node.getCompletedAt()).isEmpty();
       assertThat(node.getUpdatedAt()).isEqualTo(NodeMother.UPDATED_AT);
     }
@@ -386,8 +395,7 @@ class NodeTest {
     void should_reject_null_now() {
       var node = NodeMother.aNode().build();
 
-      assertThatNullPointerException()
-          .isThrownBy(() -> node.withStatus(Optional.of(Node.Status.DONE), null));
+      assertThatNullPointerException().isThrownBy(() -> node.withStatus(Node.Status.DONE, null));
     }
   }
 
@@ -481,7 +489,7 @@ class NodeTest {
       assertThat(node.getCreatedAt()).isEqualTo(NodeMother.CREATED_AT);
       assertThat(node.getUpdatedAt()).isEqualTo(NodeMother.UPDATED_AT);
       assertThat(node.getDeletedAt()).hasValue(NodeMother.DELETED_AT);
-      assertThat(node.getStatus()).hasValue(Node.Status.DONE);
+      assertThat(node.getStatus()).isEqualTo(Node.Status.DONE);
       assertThat(node.getCompletedAt()).hasValue(NodeMother.COMPLETED_AT);
     }
 
@@ -499,7 +507,7 @@ class NodeTest {
               NodeMother.CREATED_AT,
               NodeMother.UPDATED_AT,
               null,
-              null,
+              Node.Status.UNTRACKED,
               null);
 
       assertThat(child.getParentId()).contains(parent.getId());
@@ -519,7 +527,7 @@ class NodeTest {
                   NodeMother.CREATED_AT,
                   NodeMother.UPDATED_AT,
                   null,
-                  null,
+                  Node.Status.UNTRACKED,
                   null));
     }
 
@@ -537,7 +545,7 @@ class NodeTest {
                   NodeMother.CREATED_AT,
                   NodeMother.UPDATED_AT,
                   null,
-                  null,
+                  Node.Status.UNTRACKED,
                   null));
     }
 
@@ -555,7 +563,7 @@ class NodeTest {
                   NodeMother.CREATED_AT,
                   NodeMother.UPDATED_AT,
                   null,
-                  null,
+                  Node.Status.UNTRACKED,
                   null));
     }
 
@@ -573,7 +581,7 @@ class NodeTest {
                   NodeMother.CREATED_AT,
                   NodeMother.UPDATED_AT,
                   null,
-                  null,
+                  Node.Status.UNTRACKED,
                   null));
     }
 
@@ -591,7 +599,7 @@ class NodeTest {
                   NodeMother.CREATED_AT,
                   NodeMother.UPDATED_AT,
                   null,
-                  null,
+                  Node.Status.UNTRACKED,
                   null));
     }
 
@@ -609,8 +617,27 @@ class NodeTest {
                   null,
                   NodeMother.UPDATED_AT,
                   null,
-                  null,
+                  Node.Status.UNTRACKED,
                   null));
+    }
+
+    @Test
+    @DisplayName("should reject null status")
+    void should_reject_null_status() {
+      assertThatNullPointerException()
+          .isThrownBy(() ->
+              Node.reconstitute(
+                  NodeMother.NODE_ID,
+                  NodeMother.NAME,
+                  null,
+                  null,
+                  NodeMother.POSITION,
+                  NodeMother.CREATED_AT,
+                  NodeMother.UPDATED_AT,
+                  null,
+                  null,
+                  null))
+          .withMessage("status must not be null");
     }
 
     @Test
@@ -627,7 +654,7 @@ class NodeTest {
                   NodeMother.CREATED_AT,
                   null,
                   null,
-                  null,
+                  Node.Status.UNTRACKED,
                   null));
     }
   }

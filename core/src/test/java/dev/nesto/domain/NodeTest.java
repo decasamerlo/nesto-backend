@@ -150,8 +150,8 @@ class NodeTest {
   }
 
   @Nested
-  @DisplayName("Node.rename")
-  class Rename {
+  @DisplayName("Node.withName")
+  class WithName {
 
     @Test
     @DisplayName("should return new node with new name, stamped updatedAt and original fields")
@@ -159,7 +159,7 @@ class NodeTest {
       var original = NodeMother.aChildNode().status(Node.Status.DONE).deleted().build();
       var newName = "new name";
 
-      var renamed = original.rename(newName, LATER);
+      var renamed = original.withName(newName, LATER);
 
       assertThat(renamed.getName()).isEqualTo(newName);
       assertThat(renamed.getUpdatedAt()).isEqualTo(LATER);
@@ -175,7 +175,7 @@ class NodeTest {
     void should_leave_original_node_untouched() {
       var node = NodeMother.aNode().build();
 
-      node.rename("new name", LATER);
+      node.withName("new name", LATER);
 
       assertThat(node.getName()).isEqualTo(NodeMother.NAME);
       assertThat(node.getUpdatedAt()).isEqualTo(NodeMother.UPDATED_AT);
@@ -186,7 +186,7 @@ class NodeTest {
     void should_reject_null_name() {
       var node = NodeMother.aNode().build();
 
-      assertThatNullPointerException().isThrownBy(() -> node.rename(null, LATER));
+      assertThatNullPointerException().isThrownBy(() -> node.withName(null, LATER));
     }
 
     @Test
@@ -194,7 +194,7 @@ class NodeTest {
     void should_reject_blank_name() {
       var node = NodeMother.aNode().build();
 
-      assertThatIllegalArgumentException().isThrownBy(() -> node.rename("   ", LATER));
+      assertThatIllegalArgumentException().isThrownBy(() -> node.withName("   ", LATER));
     }
 
     @Test
@@ -202,7 +202,7 @@ class NodeTest {
     void should_reject_null_now() {
       var node = NodeMother.aNode().build();
 
-      assertThatNullPointerException().isThrownBy(() -> node.rename("new name", null));
+      assertThatNullPointerException().isThrownBy(() -> node.withName("new name", null));
     }
 
     @Test
@@ -210,7 +210,7 @@ class NodeTest {
     void should_return_same_instance_when_name_unchanged() {
       var original = NodeMother.aNode().build();
 
-      var renamed = original.rename(NodeMother.NAME, LATER);
+      var renamed = original.withName(NodeMother.NAME, LATER);
 
       assertThat(renamed).isSameAs(original);
       assertThat(renamed.getName()).isEqualTo(NodeMother.NAME);
@@ -219,8 +219,8 @@ class NodeTest {
   }
 
   @Nested
-  @DisplayName("Node.changeDescription")
-  class ChangeDescription {
+  @DisplayName("Node.withDescription")
+  class WithDescription {
 
     @Test
     @DisplayName(
@@ -229,7 +229,7 @@ class NodeTest {
       var original = NodeMother.aChildNode().status(Node.Status.DONE).deleted().build();
       var newDescription = "new description";
 
-      var changed = original.changeDescription(newDescription, LATER);
+      var changed = original.withDescription(newDescription, LATER);
 
       assertThat(changed.getDescription()).isEqualTo(newDescription);
       assertThat(changed.getUpdatedAt()).isEqualTo(LATER);
@@ -245,7 +245,7 @@ class NodeTest {
     void should_leave_original_node_untouched() {
       var node = NodeMother.aNode().build();
 
-      node.changeDescription("new description", LATER);
+      node.withDescription("new description", LATER);
 
       assertThat(node.getDescription()).isEqualTo(NodeMother.DESCRIPTION);
       assertThat(node.getUpdatedAt()).isEqualTo(NodeMother.UPDATED_AT);
@@ -257,7 +257,7 @@ class NodeTest {
       var node = NodeMother.aNode().build();
 
       assertThatNullPointerException()
-          .isThrownBy(() -> node.changeDescription(NodeMother.DESCRIPTION, null));
+          .isThrownBy(() -> node.withDescription(NodeMother.DESCRIPTION, null));
     }
 
     @Test
@@ -265,7 +265,7 @@ class NodeTest {
     void should_clear_description_when_set_to_null() {
       var original = NodeMother.aNode().build();
 
-      var changed = original.changeDescription(null, LATER);
+      var changed = original.withDescription(null, LATER);
 
       assertThat(changed.getDescription()).isNull();
       assertThat(changed.getUpdatedAt()).isEqualTo(LATER);
@@ -276,7 +276,7 @@ class NodeTest {
     void should_return_same_instance_when_description_unchanged() {
       var original = NodeMother.aNode().build();
 
-      var changed = original.changeDescription(NodeMother.DESCRIPTION, LATER);
+      var changed = original.withDescription(NodeMother.DESCRIPTION, LATER);
 
       assertThat(changed).isSameAs(original);
       assertThat(changed.getDescription()).isEqualTo(NodeMother.DESCRIPTION);

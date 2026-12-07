@@ -102,7 +102,7 @@ public class Node {
         id, name, description, parentId.orElse(null), position, now, now, null, null, null);
   }
 
-  public Node rename(String newName, Instant now) {
+  public Node withName(String newName, Instant now) {
     Objects.requireNonNull(newName, "name must not be null");
     Objects.requireNonNull(now, "now must not be null");
     if (newName.isBlank()) {
@@ -116,7 +116,7 @@ public class Node {
     return toBuilder().name(newName).updatedAt(now).build();
   }
 
-  public Node changeDescription(String newDescription, Instant now) {
+  public Node withDescription(String newDescription, Instant now) {
     Objects.requireNonNull(now, "now must not be null");
 
     if (Objects.equals(newDescription, this.description)) {

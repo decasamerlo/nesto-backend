@@ -475,11 +475,11 @@ class NodeTest {
               NodeMother.DESCRIPTION,
               null,
               NodeMother.POSITION,
-              NodeMother.CREATED_AT,
-              NodeMother.UPDATED_AT,
-              NodeMother.DELETED_AT,
+              CreatedAt.of(NodeMother.CREATED_AT),
+              UpdatedAt.of(NodeMother.UPDATED_AT),
+              DeletedAt.of(NodeMother.DELETED_AT),
               Node.Status.DONE,
-              NodeMother.COMPLETED_AT);
+              CompletedAt.of(NodeMother.COMPLETED_AT));
 
       assertThat(node.getId()).isEqualTo(NodeMother.NODE_ID);
       assertThat(node.getName()).isEqualTo(NodeMother.NAME);
@@ -504,8 +504,8 @@ class NodeTest {
               null,
               parent.getId(),
               NodeMother.POSITION,
-              NodeMother.CREATED_AT,
-              NodeMother.UPDATED_AT,
+              CreatedAt.of(NodeMother.CREATED_AT),
+              UpdatedAt.of(NodeMother.UPDATED_AT),
               null,
               Node.Status.UNTRACKED,
               null);
@@ -524,8 +524,8 @@ class NodeTest {
                   null,
                   null,
                   NodeMother.POSITION,
-                  NodeMother.CREATED_AT,
-                  NodeMother.UPDATED_AT,
+                  CreatedAt.of(NodeMother.CREATED_AT),
+                  UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
                   null));
@@ -542,8 +542,8 @@ class NodeTest {
                   null,
                   null,
                   NodeMother.POSITION,
-                  NodeMother.CREATED_AT,
-                  NodeMother.UPDATED_AT,
+                  CreatedAt.of(NodeMother.CREATED_AT),
+                  UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
                   null));
@@ -560,8 +560,8 @@ class NodeTest {
                   null,
                   null,
                   NodeMother.POSITION,
-                  NodeMother.CREATED_AT,
-                  NodeMother.UPDATED_AT,
+                  CreatedAt.of(NodeMother.CREATED_AT),
+                  UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
                   null));
@@ -578,8 +578,8 @@ class NodeTest {
                   null,
                   NodeMother.NODE_ID,
                   NodeMother.POSITION,
-                  NodeMother.CREATED_AT,
-                  NodeMother.UPDATED_AT,
+                  CreatedAt.of(NodeMother.CREATED_AT),
+                  UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
                   null));
@@ -596,8 +596,8 @@ class NodeTest {
                   null,
                   null,
                   null,
-                  NodeMother.CREATED_AT,
-                  NodeMother.UPDATED_AT,
+                  CreatedAt.of(NodeMother.CREATED_AT),
+                  UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
                   null));
@@ -615,7 +615,7 @@ class NodeTest {
                   null,
                   NodeMother.POSITION,
                   null,
-                  NodeMother.UPDATED_AT,
+                  UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
                   null));
@@ -632,8 +632,8 @@ class NodeTest {
                   null,
                   null,
                   NodeMother.POSITION,
-                  NodeMother.CREATED_AT,
-                  NodeMother.UPDATED_AT,
+                  CreatedAt.of(NodeMother.CREATED_AT),
+                  UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   null,
                   null))
@@ -651,7 +651,7 @@ class NodeTest {
                   null,
                   null,
                   NodeMother.POSITION,
-                  NodeMother.CREATED_AT,
+                  CreatedAt.of(NodeMother.CREATED_AT),
                   null,
                   null,
                   Node.Status.UNTRACKED,

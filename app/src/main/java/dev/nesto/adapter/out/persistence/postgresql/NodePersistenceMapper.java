@@ -1,8 +1,12 @@
 package dev.nesto.adapter.out.persistence.postgresql;
 
+import dev.nesto.domain.CompletedAt;
+import dev.nesto.domain.CreatedAt;
+import dev.nesto.domain.DeletedAt;
 import dev.nesto.domain.Node;
 import dev.nesto.domain.NodeId;
 import dev.nesto.domain.Position;
+import dev.nesto.domain.UpdatedAt;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -15,10 +19,10 @@ class NodePersistenceMapper {
         entity.getDescription(),
         entity.getParentId() != null ? NodeId.of(entity.getParentId()) : null,
         Position.of(entity.getPosition()),
-        entity.getCreatedAt(),
-        entity.getUpdatedAt(),
-        entity.getDeletedAt(),
+        CreatedAt.of(entity.getCreatedAt()),
+        UpdatedAt.of(entity.getUpdatedAt()),
+        entity.getDeletedAt() != null ? DeletedAt.of(entity.getDeletedAt()) : null,
         entity.getStatus(),
-        entity.getCompletedAt());
+        entity.getCompletedAt() != null ? CompletedAt.of(entity.getCompletedAt()) : null);
   }
 }

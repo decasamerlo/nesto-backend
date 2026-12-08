@@ -28,16 +28,19 @@ public class Node {
 
   private final Position position;
 
-  private final Instant createdAt;
-  private final Instant updatedAt;
+  @Getter(AccessLevel.NONE)
+  private final CreatedAt createdAt;
 
   @Getter(AccessLevel.NONE)
-  private final Instant deletedAt;
+  private final UpdatedAt updatedAt;
+
+  @Getter(AccessLevel.NONE)
+  private final DeletedAt deletedAt;
 
   private final Status status;
 
   @Getter(AccessLevel.NONE)
-  private final Instant completedAt;
+  private final CompletedAt completedAt;
 
   // How each mutator copies the node, reached only through the private toBuilder():
   // builderMethodName = "" drops the static builder(), so create and reconstitute keep calling
@@ -49,11 +52,11 @@ public class Node {
       String description,
       NodeId parentId,
       Position position,
-      Instant createdAt,
-      Instant updatedAt,
-      Instant deletedAt,
+      CreatedAt createdAt,
+      UpdatedAt updatedAt,
+      DeletedAt deletedAt,
       Status status,
-      Instant completedAt) {
+      CompletedAt completedAt) {
     this.id = Objects.requireNonNull(id, "id must not be null");
     this.name = Objects.requireNonNull(name, "name must not be null");
     if (name.isBlank()) {
@@ -76,12 +79,20 @@ public class Node {
     return Optional.ofNullable(parentId);
   }
 
+  public Instant getCreatedAt() {
+    return createdAt.value();
+  }
+
+  public Instant getUpdatedAt() {
+    return updatedAt.value();
+  }
+
   public Optional<Instant> getDeletedAt() {
-    return Optional.ofNullable(deletedAt);
+    return Optional.ofNullable(deletedAt).map(DeletedAt::value);
   }
 
   public Optional<Instant> getCompletedAt() {
-    return Optional.ofNullable(completedAt);
+    return Optional.ofNullable(completedAt).map(CompletedAt::value);
   }
 
   public static Node create(
@@ -100,8 +111,8 @@ public class Node {
         description,
         parentId.orElse(null),
         position,
-        now,
-        now,
+        CreatedAt.of(now),
+        UpdatedAt.of(now),
         null,
         Status.UNTRACKED,
         null);
@@ -118,7 +129,7 @@ public class Node {
       return this;
     }
 
-    return toBuilder().name(newName).updatedAt(now).build();
+    return toBuilder().name(newName).updatedAt(UpdatedAt.of(now)).build();
   }
 
   public Node withDescription(String newDescription, Instant now) {
@@ -128,7 +139,7 @@ public class Node {
       return this;
     }
 
-    return toBuilder().description(newDescription).updatedAt(now).build();
+    return toBuilder().description(newDescription).updatedAt(UpdatedAt.of(now)).build();
   }
 
   public Node withStatus(Status newStatus, Instant now) {
@@ -141,8 +152,8 @@ public class Node {
 
     return toBuilder()
         .status(newStatus)
-        .completedAt(newStatus == Status.DONE ? now : null)
-        .updatedAt(now)
+        .completedAt(newStatus == Status.DONE ? CompletedAt.of(now) : null)
+        .updatedAt(UpdatedAt.of(now))
         .build();
   }
 
@@ -154,7 +165,7 @@ public class Node {
       return this;
     }
 
-    return toBuilder().position(newPosition).updatedAt(now).build();
+    return toBuilder().position(newPosition).updatedAt(UpdatedAt.of(now)).build();
   }
 
   public static Node reconstitute(
@@ -163,11 +174,11 @@ public class Node {
       String description,
       NodeId parentId,
       Position position,
-      Instant createdAt,
-      Instant updatedAt,
-      Instant deletedAt,
+      CreatedAt createdAt,
+      UpdatedAt updatedAt,
+      DeletedAt deletedAt,
       Status status,
-      Instant completedAt) {
+      CompletedAt completedAt) {
 
     return new Node(
         id,

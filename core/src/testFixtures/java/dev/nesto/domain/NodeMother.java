@@ -100,10 +100,10 @@ public final class NodeMother {
         description,
         parentId,
         position,
-        createdAt,
-        updatedAt,
-        deletedAt,
+        CreatedAt.of(createdAt),
+        UpdatedAt.of(updatedAt),
+        deletedAt != null ? DeletedAt.of(deletedAt) : null,
         status,
-        completedAt);
+        completedAt != null ? CompletedAt.of(completedAt) : null);
   }
 }

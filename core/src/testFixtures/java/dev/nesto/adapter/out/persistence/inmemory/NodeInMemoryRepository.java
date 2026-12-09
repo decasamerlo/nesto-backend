@@ -3,6 +3,7 @@ package dev.nesto.adapter.out.persistence.inmemory;
 import dev.nesto.domain.CompletedAt;
 import dev.nesto.domain.CreatedAt;
 import dev.nesto.domain.DeletedAt;
+import dev.nesto.domain.DueDate;
 import dev.nesto.domain.Node;
 import dev.nesto.domain.NodeId;
 import dev.nesto.domain.UpdatedAt;
@@ -127,7 +128,8 @@ public class NodeInMemoryRepository implements NodeRepositoryPort {
         UpdatedAt.of(node.getUpdatedAt()),
         node.getDeletedAt().map(DeletedAt::of).orElse(null),
         node.getStatus(),
-        node.getCompletedAt().map(CompletedAt::of).orElse(null));
+        node.getCompletedAt().map(CompletedAt::of).orElse(null),
+        node.getDueDate().map(DueDate::of).orElse(null));
   }
 
   private static Node withDeletedAt(Node node, Instant deletedAt) {
@@ -141,7 +143,8 @@ public class NodeInMemoryRepository implements NodeRepositoryPort {
         UpdatedAt.of(node.getUpdatedAt()),
         deletedAt != null ? DeletedAt.of(deletedAt) : null,
         node.getStatus(),
-        node.getCompletedAt().map(CompletedAt::of).orElse(null));
+        node.getCompletedAt().map(CompletedAt::of).orElse(null),
+        node.getDueDate().map(DueDate::of).orElse(null));
   }
 
   private void put(Node node) {

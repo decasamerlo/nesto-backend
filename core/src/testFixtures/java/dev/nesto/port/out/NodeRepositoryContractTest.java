@@ -149,6 +149,9 @@ public abstract class NodeRepositoryContractTest {
               .position(Position.of(2))
               .updatedAt(LATER)
               .status(Node.Status.DONE)
+              // Not DUE_DATE, which an upsert leaving due_date out of DO UPDATE SET keeps, and
+              // not COMPLETED_AT, which status(DONE) sets, so a swap of the two passes nothing
+              .dueDate(LATER)
               .build();
 
       repository.save(updated);
@@ -181,6 +184,7 @@ public abstract class NodeRepositoryContractTest {
               .description(null)
               .parentId(null)
               .status(Node.Status.UNTRACKED)
+              .dueDate(null)
               .build();
 
       repository.save(cleared);

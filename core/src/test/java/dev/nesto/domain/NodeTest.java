@@ -462,6 +462,102 @@ class NodeTest {
   }
 
   @Nested
+  @DisplayName("Node.withDueDate")
+  class WithDueDate {
+
+    @Test
+    @DisplayName("should return new node with new due date, stamped updatedAt and original fields")
+    void should_return_new_node_with_new_due_date_stamped_updated_at_and_original_fields() {
+      var original = NodeMother.aChildNode().status(Node.Status.DONE).deleted().build();
+      var newDueDate = NOW;
+
+      var changed = original.withDueDate(Optional.of(newDueDate), LATER);
+
+      assertThat(changed.getDueDate()).hasValue(newDueDate);
+      assertThat(changed.getUpdatedAt()).isEqualTo(LATER);
+
+      assertThat(changed)
+          .usingRecursiveComparison()
+          .ignoringFields("dueDate", "updatedAt")
+          .isEqualTo(original);
+    }
+
+    @Test
+    @DisplayName("should leave original node untouched")
+    void should_leave_original_node_untouched() {
+      var node = NodeMother.aNode().build();
+
+      node.withDueDate(Optional.of(NOW), LATER);
+
+      assertThat(node.getDueDate()).hasValue(NodeMother.DUE_DATE);
+      assertThat(node.getUpdatedAt()).isEqualTo(NodeMother.UPDATED_AT);
+    }
+
+    @Test
+    @DisplayName("should clear due date when set to empty")
+    void should_clear_due_date_when_set_to_empty() {
+      var original = NodeMother.aNode().build();
+
+      var changed = original.withDueDate(Optional.empty(), LATER);
+
+      assertThat(changed.getDueDate()).isEmpty();
+      assertThat(changed.getUpdatedAt()).isEqualTo(LATER);
+    }
+
+    @Test
+    @DisplayName("should return same instance when due date unchanged")
+    void should_return_same_instance_when_due_date_unchanged() {
+      var original = NodeMother.aNode().build();
+
+      var changed = original.withDueDate(Optional.of(NodeMother.DUE_DATE), LATER);
+
+      assertThat(changed).isSameAs(original);
+      assertThat(changed.getUpdatedAt()).isEqualTo(NodeMother.UPDATED_AT);
+    }
+
+    @Test
+    @DisplayName("should return same instance when clearing a node with no due date")
+    void should_return_same_instance_when_clearing_node_with_no_due_date() {
+      var original = NodeMother.aNode().dueDate(null).build();
+
+      var changed = original.withDueDate(Optional.empty(), LATER);
+
+      assertThat(changed).isSameAs(original);
+      assertThat(changed.getUpdatedAt()).isEqualTo(NodeMother.UPDATED_AT);
+    }
+
+    @Test
+    @DisplayName("should reject null now even when due date unchanged")
+    void should_reject_null_now_even_when_due_date_unchanged() {
+      var node = NodeMother.aNode().dueDate(null).build();
+
+      assertThatNullPointerException()
+          .isThrownBy(() -> node.withDueDate(Optional.empty(), null))
+          .withMessage("now must not be null");
+    }
+
+    @Test
+    @DisplayName("should reject null due date")
+    void should_reject_null_due_date() {
+      var node = NodeMother.aNode().build();
+
+      assertThatNullPointerException()
+          .isThrownBy(() -> node.withDueDate(null, LATER))
+          .withMessage("dueDate must not be null");
+    }
+
+    @Test
+    @DisplayName("should accept a due date in the past")
+    void should_accept_due_date_in_the_past() {
+      var node = NodeMother.aNode().build();
+
+      var changed = node.withDueDate(Optional.of(NodeMother.CREATED_AT), LATER);
+
+      assertThat(changed.getDueDate()).hasValue(NodeMother.CREATED_AT);
+    }
+  }
+
+  @Nested
   @DisplayName("Node.reconstitute")
   class Reconstitute {
 
@@ -479,7 +575,8 @@ class NodeTest {
               UpdatedAt.of(NodeMother.UPDATED_AT),
               DeletedAt.of(NodeMother.DELETED_AT),
               Node.Status.DONE,
-              CompletedAt.of(NodeMother.COMPLETED_AT));
+              CompletedAt.of(NodeMother.COMPLETED_AT),
+              DueDate.of(NodeMother.DUE_DATE));
 
       assertThat(node.getId()).isEqualTo(NodeMother.NODE_ID);
       assertThat(node.getName()).isEqualTo(NodeMother.NAME);
@@ -491,6 +588,7 @@ class NodeTest {
       assertThat(node.getDeletedAt()).hasValue(NodeMother.DELETED_AT);
       assertThat(node.getStatus()).isEqualTo(Node.Status.DONE);
       assertThat(node.getCompletedAt()).hasValue(NodeMother.COMPLETED_AT);
+      assertThat(node.getDueDate()).hasValue(NodeMother.DUE_DATE);
     }
 
     @Test
@@ -508,9 +606,11 @@ class NodeTest {
               UpdatedAt.of(NodeMother.UPDATED_AT),
               null,
               Node.Status.UNTRACKED,
+              null,
               null);
 
       assertThat(child.getParentId()).contains(parent.getId());
+      assertThat(child.getDueDate()).isEmpty();
     }
 
     @Test
@@ -528,6 +628,7 @@ class NodeTest {
                   UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
+                  null,
                   null));
     }
 
@@ -546,6 +647,7 @@ class NodeTest {
                   UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
+                  null,
                   null));
     }
 
@@ -564,6 +666,7 @@ class NodeTest {
                   UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
+                  null,
                   null));
     }
 
@@ -582,6 +685,7 @@ class NodeTest {
                   UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
+                  null,
                   null));
     }
 
@@ -600,6 +704,7 @@ class NodeTest {
                   UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
+                  null,
                   null));
     }
 
@@ -618,6 +723,7 @@ class NodeTest {
                   UpdatedAt.of(NodeMother.UPDATED_AT),
                   null,
                   Node.Status.UNTRACKED,
+                  null,
                   null));
     }
 
@@ -634,6 +740,7 @@ class NodeTest {
                   NodeMother.POSITION,
                   CreatedAt.of(NodeMother.CREATED_AT),
                   UpdatedAt.of(NodeMother.UPDATED_AT),
+                  null,
                   null,
                   null,
                   null))
@@ -655,6 +762,7 @@ class NodeTest {
                   null,
                   null,
                   Node.Status.UNTRACKED,
+                  null,
                   null));
     }
   }

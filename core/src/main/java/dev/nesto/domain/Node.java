@@ -42,6 +42,9 @@ public class Node {
   @Getter(AccessLevel.NONE)
   private final CompletedAt completedAt;
 
+  @Getter(AccessLevel.NONE)
+  private final DueDate dueDate;
+
   // How each mutator copies the node, reached only through the private toBuilder():
   // builderMethodName = "" drops the static builder(), so create and reconstitute keep calling
   // this constructor, and a parameter added here breaks the compile at both (ADR 007)
@@ -56,7 +59,8 @@ public class Node {
       UpdatedAt updatedAt,
       DeletedAt deletedAt,
       Status status,
-      CompletedAt completedAt) {
+      CompletedAt completedAt,
+      DueDate dueDate) {
     this.id = Objects.requireNonNull(id, "id must not be null");
     this.name = Objects.requireNonNull(name, "name must not be null");
     if (name.isBlank()) {
@@ -70,6 +74,7 @@ public class Node {
     this.deletedAt = deletedAt;
     this.status = Objects.requireNonNull(status, "status must not be null");
     this.completedAt = completedAt;
+    this.dueDate = dueDate;
     if (parentId != null && parentId.equals(id)) {
       throw new IllegalArgumentException("parentId must not equal id");
     }
@@ -95,6 +100,10 @@ public class Node {
     return Optional.ofNullable(completedAt).map(CompletedAt::value);
   }
 
+  public Optional<Instant> getDueDate() {
+    return Optional.ofNullable(dueDate).map(DueDate::value);
+  }
+
   public static Node create(
       NodeId id,
       String name,
@@ -115,6 +124,7 @@ public class Node {
         UpdatedAt.of(now),
         null,
         Status.UNTRACKED,
+        null,
         null);
   }
 
@@ -142,6 +152,17 @@ public class Node {
     return toBuilder().description(newDescription).updatedAt(UpdatedAt.of(now)).build();
   }
 
+  public Node withPosition(Position newPosition, Instant now) {
+    Objects.requireNonNull(newPosition, "position must not be null");
+    Objects.requireNonNull(now, "now must not be null");
+
+    if (newPosition.equals(this.position)) {
+      return this;
+    }
+
+    return toBuilder().position(newPosition).updatedAt(UpdatedAt.of(now)).build();
+  }
+
   public Node withStatus(Status newStatus, Instant now) {
     Objects.requireNonNull(newStatus, "status must not be null");
     Objects.requireNonNull(now, "now must not be null");
@@ -157,15 +178,18 @@ public class Node {
         .build();
   }
 
-  public Node withPosition(Position newPosition, Instant now) {
-    Objects.requireNonNull(newPosition, "position must not be null");
+  public Node withDueDate(Optional<Instant> newDueDate, Instant now) {
+    Objects.requireNonNull(newDueDate, "dueDate must not be null");
     Objects.requireNonNull(now, "now must not be null");
 
-    if (newPosition.equals(this.position)) {
+    if (newDueDate.equals(getDueDate())) {
       return this;
     }
 
-    return toBuilder().position(newPosition).updatedAt(UpdatedAt.of(now)).build();
+    return toBuilder()
+        .dueDate(newDueDate.map(DueDate::of).orElse(null))
+        .updatedAt(UpdatedAt.of(now))
+        .build();
   }
 
   public static Node reconstitute(
@@ -178,7 +202,8 @@ public class Node {
       UpdatedAt updatedAt,
       DeletedAt deletedAt,
       Status status,
-      CompletedAt completedAt) {
+      CompletedAt completedAt,
+      DueDate dueDate) {
 
     return new Node(
         id,
@@ -190,6 +215,7 @@ public class Node {
         updatedAt,
         deletedAt,
         status,
-        completedAt);
+        completedAt,
+        dueDate);
   }
 }

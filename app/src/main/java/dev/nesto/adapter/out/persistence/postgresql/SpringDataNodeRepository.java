@@ -24,10 +24,11 @@ interface SpringDataNodeRepository extends JpaRepository<NodeEntity, String> {
   @Query(
       value =
           """
-          INSERT INTO node (id, name, description, parent_id, position, created_at, updated_at, status, completed_at)
-          VALUES (:id, :name, :description, :parentId, :position, :createdAt, :updatedAt, :status, :completedAt)
+          INSERT INTO node (id, name, description, parent_id, position, created_at, updated_at, status, completed_at, due_date)
+          VALUES (:id, :name, :description, :parentId, :position, :createdAt, :updatedAt, :status, :completedAt, :dueDate)
           ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description, parent_id = EXCLUDED.parent_id,
-            position = EXCLUDED.position, updated_at = EXCLUDED.updated_at, status = EXCLUDED.status, completed_at = EXCLUDED.completed_at
+            position = EXCLUDED.position, updated_at = EXCLUDED.updated_at, status = EXCLUDED.status, completed_at = EXCLUDED.completed_at,
+            due_date = EXCLUDED.due_date
             WHERE node.deleted_at IS NULL
           """,
       nativeQuery = true)
@@ -40,7 +41,8 @@ interface SpringDataNodeRepository extends JpaRepository<NodeEntity, String> {
       @Param("createdAt") Instant createdAt,
       @Param("updatedAt") Instant updatedAt,
       @Param("status") String status,
-      @Param("completedAt") Instant completedAt);
+      @Param("completedAt") Instant completedAt,
+      @Param("dueDate") Instant dueDate);
 
   @Modifying(clearAutomatically = true)
   @Query(

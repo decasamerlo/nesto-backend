@@ -72,11 +72,11 @@ class NodePostgresqlRepositoryTest extends NodeRepositoryContractTest {
             SELECT data_type FROM information_schema.columns
             WHERE table_schema = current_schema()
               AND table_name = 'node'
-              AND column_name IN ('created_at', 'updated_at', 'deleted_at', 'completed_at')
+              AND column_name IN ('created_at', 'updated_at', 'deleted_at', 'completed_at', 'due_date')
             """,
             String.class);
 
-    assertThat(dateTypes).hasSize(4);
+    assertThat(dateTypes).hasSize(5);
     assertThat(dateTypes).allMatch(dateType -> "timestamp with time zone".equals(dateType));
   }
 

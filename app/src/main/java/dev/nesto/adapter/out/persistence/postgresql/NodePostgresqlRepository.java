@@ -46,7 +46,8 @@ class NodePostgresqlRepository implements NodeRepositoryPort {
               node.getCreatedAt(),
               node.getUpdatedAt(),
               node.getStatus().name(),
-              node.getCompletedAt().orElse(null));
+              node.getCompletedAt().orElse(null),
+              node.getDueDate().orElse(null));
     } catch (DataIntegrityViolationException e) {
       throw new IllegalStateException(
           "node %s violates a database constraint".formatted(node.getId().value()), e);

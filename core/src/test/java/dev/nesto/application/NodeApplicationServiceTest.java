@@ -11,12 +11,14 @@ import dev.nesto.domain.NodeId;
 import dev.nesto.domain.NodeMother;
 import dev.nesto.domain.Position;
 import dev.nesto.port.in.GetNodeStatusSummaryQuery;
+import dev.nesto.port.in.SetNodeDueDateUseCase;
 import dev.nesto.port.in.SetNodeStatusUseCase;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -172,6 +174,55 @@ class NodeApplicationServiceTest {
       // The exact message: the JDK's own NPE at command.nodeId() already names "command"
       assertThatNullPointerException()
           .isThrownBy(() -> service.setNodeStatus(null))
+          .withMessage("command must not be null");
+    }
+  }
+
+  @Nested
+  @DisplayName("setNodeDueDate")
+  class SetNodeDueDate {
+
+    @Test
+    @DisplayName("should set the due date, stamping updatedAt")
+    void should_set_the_due_date_stamping_updated_at() {
+      var node = NodeMother.aNode().build();
+      repository.save(node);
+      service.setNodeDueDate(
+          new SetNodeDueDateUseCase.Command(node.getId(), Optional.of(NodeMother.COMPLETED_AT)));
+
+      assertThat(repository.findById(node.getId()))
+          .hasValueSatisfying(n -> {
+            assertThat(n.getDueDate()).hasValue(NodeMother.COMPLETED_AT);
+            assertThat(n.getUpdatedAt()).isEqualTo(NOW);
+          });
+    }
+
+    @Test
+    @DisplayName("should clear the due date")
+    void should_clear_the_due_date() {
+      var node = NodeMother.aNode().build();
+      repository.save(node);
+      service.setNodeDueDate(new SetNodeDueDateUseCase.Command(node.getId(), Optional.empty()));
+
+      assertThat(repository.findById(node.getId()))
+          .hasValueSatisfying(n -> assertThat(n.getDueDate()).isEmpty());
+    }
+
+    @Test
+    @DisplayName("should reject an absent node, naming its id")
+    void should_reject_absent_node_naming_id() {
+      var command = new SetNodeDueDateUseCase.Command(ABSENT_ID, Optional.empty());
+
+      assertThatExceptionOfType(NoSuchElementException.class)
+          .isThrownBy(() -> service.setNodeDueDate(command))
+          .withMessageContaining(ABSENT_ID.value());
+    }
+
+    @Test
+    @DisplayName("should reject a null command")
+    void should_reject_null_command() {
+      assertThatNullPointerException()
+          .isThrownBy(() -> service.setNodeDueDate(null))
           .withMessage("command must not be null");
     }
   }

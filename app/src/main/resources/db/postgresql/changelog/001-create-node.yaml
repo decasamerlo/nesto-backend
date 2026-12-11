@@ -57,6 +57,9 @@ databaseChangeLog:
               - column:
                   name: completed_at
                   type: timestamp with time zone
+              - column:
+                  name: due_date
+                  type: timestamp with time zone
         - createIndex:
             indexName: idx_node_parent_id
             tableName: node

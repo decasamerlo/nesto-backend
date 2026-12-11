@@ -20,7 +20,8 @@ public final class NodeMother {
   public static final Instant CREATED_AT = Instant.parse("2026-01-01T01:00:00Z");
   public static final Instant UPDATED_AT = Instant.parse("2026-01-02T01:00:00Z");
   public static final Instant COMPLETED_AT = Instant.parse("2026-01-03T01:00:00Z");
-  public static final Instant DELETED_AT = Instant.parse("2026-01-04T01:00:00Z");
+  public static final Instant DUE_DATE = Instant.parse("2026-01-04T01:00:00Z");
+  public static final Instant DELETED_AT = Instant.parse("2026-01-05T01:00:00Z");
 
   private NodeId id = NODE_ID;
   private String name = NAME;
@@ -32,6 +33,7 @@ public final class NodeMother {
   private Instant deletedAt = null;
   private Node.Status status = Node.Status.UNTRACKED;
   private Instant completedAt = null;
+  private Instant dueDate = DUE_DATE;
 
   private NodeMother() {}
 
@@ -84,6 +86,11 @@ public final class NodeMother {
     return this;
   }
 
+  public NodeMother dueDate(Instant value) {
+    this.dueDate = value;
+    return this;
+  }
+
   /**
    * For in-memory domain tests only. Repository tests delete through softDeleteSubtree: save()
    * rejects a node carrying a deletedAt
@@ -104,6 +111,7 @@ public final class NodeMother {
         UpdatedAt.of(updatedAt),
         deletedAt != null ? DeletedAt.of(deletedAt) : null,
         status,
-        completedAt != null ? CompletedAt.of(completedAt) : null);
+        completedAt != null ? CompletedAt.of(completedAt) : null,
+        dueDate != null ? DueDate.of(dueDate) : null);
   }
 }

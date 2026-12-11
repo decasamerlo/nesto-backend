@@ -50,4 +50,7 @@ public class NodeEntity {
 
   @Column(name = "completed_at")
   private Instant completedAt;
+
+  @Column(name = "due_date")
+  private Instant dueDate;
 }
